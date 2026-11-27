@@ -15,12 +15,6 @@
 
 console.log("app.js cargado");
 
-
-// ============================================================
-// Ayuda: pinta una lista de textos en un <ul class="list-group">
-// (ya está hecha, y su forEach ya lleva una flecha: es el modelo)
-// ============================================================
-
 function pintarLista(selector, textos) {
   const lista = document.querySelector(selector);
   lista.textContent = "";
@@ -41,7 +35,7 @@ function pintarLista(selector, textos) {
 function calcularPrecio(base, iva = 21, descuento = 0) {
   const baseConDescuento = base * (1 - descuento / 100);
   const total = baseConDescuento * (1 + iva / 100);
-  console.log(`calcularPrecio: base=${base}, iva=${iva}%, desc=${descuento}$ -> ${total}`);
+  console.log(`calcularPrecio: base=${base}, iva=${iva}%, desc=${descuento}% -> ${total}`);
   return total;
 }
 
@@ -89,7 +83,7 @@ function mostrarPrecio() {
   error.classList.add("d-none");
 
   const lineas = [
-    `Precio sin iva: ${formatearEuros(base)}`,
+    `Precio sin IVA: ${formatearEuros(base)}`,
     `Descuento: ${descuentoAplicado} %`,
     `IVA: ${iva} %`,
     `Precio final: ${formatearEuros(final)}`
@@ -118,52 +112,48 @@ function comoTexto(pelicula) {
   return `${pelicula.titulo} (${pelicula.anio}) · ${pelicula.duracion} min`;
 }
 
-// Las cuatro funciones siguientes ya funcionan, pero sus callbacks están escritos con function, como en el tema 6.
-// TODO: pasa a flecha los cuatro callbacks (map, filter, sort y reduce). Si el cuerpo es solo una expresión,
-//       sin llaves ni return. Comprueba después que cada botón sigue dando lo mismo.
-
 function verTitulos() {
-  const titulos = peliculas.map(function (pelicula) {
-    return pelicula.titulo;
-  });
+  const titulos = peliculas.map((pelicula) => pelicula.titulo);
   pintarLista("#salida2", titulos);
   document.querySelector("#mensaje2").textContent = `${titulos.length} títulos.`;
   console.log("Ejercicio 2: map →", titulos);
 }
 
 function verLargas() {
-  const largas = peliculas.filter(function (pelicula) {
-    return pelicula.duracion > 120;
-  });
+  const largas = peliculas.filter((pelicula) => pelicula.duracion > 120);
   pintarLista("#salida2", largas.map(comoTexto));   // comoTexto ya es una función: se pasa sin paréntesis
   document.querySelector("#mensaje2").textContent = `${largas.length} películas duran más de 2 horas.`;
   console.log("Ejercicio 2: filter →", largas);
 }
 
 function ordenarPorAnio() {
-  const ordenadas = [...peliculas].sort(function (a, b) {   // una copia: sort cambia el original
-    return a.anio - b.anio;
-  });
+  const ordenadas = [...peliculas].sort((a, b) => a.anio - b.anio);
   pintarLista("#salida2", ordenadas.map(comoTexto));
   document.querySelector("#mensaje2").textContent = "De la más antigua a la más reciente.";
   console.log("Ejercicio 2: sort →", ordenadas);
 }
 
 function verDuracionTotal() {
-  const minutos = peliculas.reduce(function (total, pelicula) {
-    return total + pelicula.duracion;
-  }, 0);
+  const minutos = peliculas.reduce((total, pelicula) => total + pelicula.duracion, 0);
   pintarLista("#salida2", [`${minutos} minutos de películas`]);
   document.querySelector("#mensaje2").textContent = "La suma de las seis duraciones.";
   console.log("Ejercicio 2: reduce →", minutos);
 }
 
 function buscarAntigua() {
-  // TODO: el callback nuevo, ya con flecha: con find(), la primera película anterior a 1990.
-  // TODO: find devuelve undefined si no hay ninguna: dilo en #mensaje2 y vacía la lista.
-  //       Si la encuentra, píntala con pintarLista("#salida2", [comoTexto(antigua)]).
-}
+  const antigua = peliculas.find((pelicula) => pelicula.anio < 1990);
+  const mensaje = document.querySelector("#mensaje2");
 
+  if (antigua === undefined) {
+    mensaje.textContent = "No se ha encontrado ninguna película anterior a 1990.";
+    pintarLista("#salida2", []);
+    console.log("Ejercicio 2: find -> no encontrada (undefined)");
+  } else {
+    mensaje.textContent = "Primera película anterior a 1990 encontrada.";
+    pintarLista("#salida2", [comoTexto(antigua)]);
+    console.log("Ejercicio 2: find ->", antigua);
+  }
+}
 
 // ============================================================
 // Ejercicio 3 · Tu propio callback
@@ -172,11 +162,12 @@ function buscarAntigua() {
 const numeros = [3, -1, 4, -1, 5, 9];
 document.querySelector("#numeros3").textContent = `const numeros = [${numeros.join(", ")}];`;
 
-// TODO: transformar(lista, operacion) hace a mano lo que hace map, sin usar map:
-//       recorre lista con for…of, llama a operacion con cada elemento, guarda lo que devuelve
-//       en un array nuevo y, al final, devuelve ese array.
 function transformar(lista, operacion) {
-
+  const nuevoArray = [];
+  for (const elemento of lista) {
+    nuevoArray.push(operacion(elemento));
+  }
+  return nuevoArray;
 }
 
 // Ya está hecha: escribe en #salida3 tu resultado, el de map y numeros
@@ -196,20 +187,25 @@ function mostrar3(nombre, resultado, conMap) {
   });
 }
 
-// El modelo: funcionará cuando hayas escrito transformar()
 function verDobles() {
   const resultado = transformar(numeros, (n) => n * 2);
-  mostrar3("dobles", resultado, numeros.map((n) => n * 2));
+  const conMap = numeros.map((n) => n * 2);
+  mostrar3("dobles", resultado, conMap);
   console.log("Ejercicio 3: dobles →", resultado);
 }
 
 function verCuadrados() {
-  // TODO: como verDobles(), con el cuadrado de cada número (n ** 2).
+  const resultado = transformar(numeros, (n) => n ** 2);
+  const conMap = numeros.map((n) => n ** 2);
+  mostrar3("cuadrados", resultado, conMap);
+  console.log("Ejercicio 3: cuadrados →", resultado);
 }
 
 function verAbsolutos() {
-  // TODO: como verDobles(), con el valor absoluto (Math.abs). Pista: Math.abs ya es una función,
-  //       así que se puede pasar tal cual, sin paréntesis.
+  const resultado = transformar(numeros, Math.abs);
+  const conMap = numeros.map(Math.abs);
+  mostrar3("absolutos", resultado, conMap);
+  console.log("Ejercicio 3: absolutos →", resultado);
 }
 
 
@@ -217,11 +213,12 @@ function verAbsolutos() {
 // Ejercicio 4 · Dos contadores con closure
 // ============================================================
 
-// TODO: crearContador(paso) guarda una variable cuenta que empieza en 0 y DEVUELVE una función.
-//       Cada vez que se llama a esa función, suma paso a cuenta y devuelve el valor nuevo.
-//       paso vale 1 por defecto.
-function crearContador(paso) {
-
+function crearContador(paso = 1) {
+  let cuenta = 0;
+  return function () {
+    cuenta += paso;
+    return cuenta;
+  };
 }
 
 const contarDeUno = crearContador();
@@ -235,7 +232,9 @@ function sumarUno() {
 }
 
 function sumarCinco() {
-  // TODO: lo mismo con contarDeCinco y #cuenta5.
+  const valor = contarDeCinco();
+  document.querySelector("#cuenta5").textContent = valor;
+  console.log("Ejercicio 4: de 5 en 5 →", valor);
 }
 
 
@@ -250,22 +249,50 @@ class Alumno {
     this.notas = [];
   }
 
-  // TODO: anadirNota(nota): si la nota no es un número (Number.isNaN) o no está entre 0 y 10, devuelve false;
-  //       si es válida, la añade a this.notas y devuelve true.
-  // TODO: media(): 0 si no hay notas; si hay, la suma con reduce (con flecha) entre el número de notas.
-  // TODO: presentarse(): devuelve «Lucía Martín, de 2.º DAW».
-  //       Recuerda: en una clase, los métodos van sin function y sin comas entre ellos.
+  anadirNota(nota) {
+    if (typeof nota !== "number" || Number.isNaN(nota) || nota < 0 || nota > 10) {
+      return false;
+    }
+    this.notas.push(nota);
+    return true;
+  }
+
+  media() {
+    if (this.notas.length === 0) {
+      return 0;
+    }
+    const suma = this.notas.reduce((total, nota) => total + nota, 0);
+    return suma / this.notas.length;
+  }
+
+  presentarse() {
+    return `${this.nombre}, de ${this.curso}`;
+  }
 }
 
 class AlumnoFCT extends Alumno {
-  // TODO: constructor(nombre, curso, empresa): primero super(nombre, curso) y después guarda la empresa.
-  // TODO: presentarse(): la frase de Alumno (super.presentarse()) más «, en prácticas en TecnoSur».
+  constructor(nombre, curso, empresa) {
+    super(nombre, curso);
+    this.empresa = empresa;
+  }
+
+  presentarse() {
+    return `${super.presentarse()}, en prácticas en ${this.empresa}`;
+  }
 }
 
 const alumnos = [];
 
-// TODO: cuando tengas las clases, crea aquí dos alumnos de partida y añádelos a alumnos con push:
-//       un Alumno con dos notas y un AlumnoFCT con otras dos.
+// Dos alumnos de partida: uno de cada clase con dos notas cada uno
+const alumno1 = new Alumno("Lucía Martín", "2.º DAW");
+alumno1.anadirNota(8);
+alumno1.anadirNota(8);
+alumnos.push(alumno1);
+
+const alumno2 = new AlumnoFCT("Marcos Ruiz", "2.º DAW", "TecnoSur");
+alumno2.anadirNota(7.5);
+alumno2.anadirNota(7);
+alumnos.push(alumno2);
 
 // Ya está hecha: pinta una tarjeta por alumno en #listaAlumnos y actualiza #totalAlumnos
 function pintarAlumnos() {
@@ -310,11 +337,55 @@ function pintarAlumnos() {
 }
 
 function crearAlumno() {
-  // TODO: lee #nombre5, #curso5, #empresa5 y #notas5 (value y trim). Si el nombre está vacío, error en #error5.
-  // TODO: si la empresa está vacía, crea un Alumno con new; si no, un AlumnoFCT.
-  // TODO: si hay notas, sepáralas con split(",") y conviértelas con map((texto) => Number(texto.trim())).
-  //       Si alguna no es válida (some), error en #error5 y no sigas. Si todas lo son, añádelas con anadirNota().
-  // TODO: añade el alumno a alumnos, oculta el error, vacía las casillas y llama a pintarAlumnos().
+  const inputNombre = document.querySelector("#nombre5");
+  const selectCurso = document.querySelector("#curso5");
+  const inputEmpresa = document.querySelector("#empresa5");
+  const inputNotas = document.querySelector("#notas5");
+  const error = document.querySelector("#error5");
+
+  const nombre = inputNombre.value.trim();
+  const curso = selectCurso.value;
+  const empresa = inputEmpresa.value.trim();
+  const textoNotas = inputNotas.value.trim();
+
+  if (nombre === "") {
+    error.textContent = "El nombre del alumno no puede estar vacío.";
+    error.classList.remove("d-none");
+    console.warn("crearAlumno: nombre vacío");
+    return;
+  }
+
+  let notasValidas = [];
+  if (textoNotas !== "") {
+    const listaNotas = textoNotas.split(",").map((t) => Number(t.trim()));
+    const algunaInvalida = listaNotas.some((n) => Number.isNaN(n) || n < 0 || n > 10);
+
+    if (algunaInvalida) {
+      error.textContent = "Las notas deben ser números válidos entre 0 y 10 separados por comas.";
+      error.classList.remove("d-none");
+      console.warn("crearAlumno: notas no válidas detectadas con some");
+      return;
+    }
+    notasValidas = listaNotas;
+  }
+
+  error.classList.add("d-none");
+
+  const nuevoAlumno = empresa === ""
+    ? new Alumno(nombre, curso)
+    : new AlumnoFCT(nombre, curso, empresa);
+
+  notasValidas.forEach((nota) => nuevoAlumno.anadirNota(nota));
+
+  alumnos.push(nuevoAlumno);
+  console.log("crearAlumno: nuevo alumno registrado ->", nuevoAlumno);
+
+  // Vaciar campos del formulario
+  inputNombre.value = "";
+  inputEmpresa.value = "";
+  inputNotas.value = "";
+
+  pintarAlumnos();
 }
 
 pintarAlumnos();
@@ -324,15 +395,18 @@ pintarAlumnos();
 // Ejercicio 6 · Fechas y textos
 // ============================================================
 
-// TODO: diasHasta(fecha) devuelve cuántos días faltan desde hoy hasta fecha (negativo si ya pasó).
-//       Pon hoy a medianoche (hoy.setHours(0, 0, 0, 0)), resta las fechas, divide entre los milisegundos
-//       de un día y redondea con Math.round: con el cambio de hora, la resta no siempre da un número entero.
 function diasHasta(fecha) {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
 
+  const milisegundosPorDia = 1000 * 60 * 60 * 24;
+  const diferenciaDias = Math.round((fecha - hoy) / milisegundosPorDia);
+
+  return diferenciaDias;
 }
 
 function mostrarDias() {
-  const valor = document.querySelector("#fecha6").value;        // "2026-12-25", o "" si está vacía
+  const valor = document.querySelector("#fecha6").value;
   const salida = document.querySelector("#salida6a");
 
   if (valor === "") {
@@ -340,28 +414,60 @@ function mostrarDias() {
     return;
   }
 
-  // Ya está hecho: de "2026-12-25" a un Date. Fíjate en el mes - 1: el mes va de 0 a 11
   const [anio, mes, dia] = valor.split("-").map(Number);
   const fecha = new Date(anio, mes - 1, dia);
 
-  // TODO: con diasHasta(fecha), escribe en #salida6a «Faltan N días: será viernes, 25 de diciembre de 2026.»,
-  //       «Es hoy…» o «Fue hace N días…». El nombre de la fecha, con toLocaleDateString("es-ES", {…}).
+  const dias = diasHasta(fecha);
+
+  const opciones = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+  const nombreFecha = fecha.toLocaleDateString("es-ES", opciones);
+
+  if (dias > 0) {
+    salida.textContent = dias === 1
+      ? `Falta 1 día: será ${nombreFecha}.`
+      : `Faltan ${dias} días: será ${nombreFecha}.`;
+  } else if (dias === 0) {
+    salida.textContent = `Es hoy: es ${nombreFecha}.`;
+  } else {
+    const pasados = Math.abs(dias);
+    salida.textContent = pasados === 1
+      ? `Fue hace 1 día: fue ${nombreFecha}.`
+      : `Fue hace ${pasados} días: fue ${nombreFecha}.`;
+  }
+
+  console.log(`Ejercicio 6: fecha calculada (${valor}) -> ${salida.textContent}`);
 }
 
-// TODO: iniciales(nombreCompleto) devuelve las iniciales en mayúsculas: «lucía martín ortega» → «LMO».
-//       Encadena trim, split(" "), filter (para quitar las palabras vacías si hay espacios dobles),
-//       map (la primera letra de cada palabra, en mayúscula) y join("").
 function iniciales(nombreCompleto) {
-
+  return nombreCompleto
+    .trim()
+    .split(" ")
+    .filter((palabra) => palabra !== "")
+    .map((palabra) => palabra[0].toUpperCase())
+    .join("");
 }
 
-// TODO: crearUsuario(nombreCompleto) devuelve las iniciales en minúsculas y tres cifras al azar, de 000 a 999:
-//       «lmo042». Pista: Math.random, Math.floor y padStart(3, "0").
 function crearUsuario(nombreCompleto) {
-
+  const inis = iniciales(nombreCompleto).toLowerCase();
+  const azar = Math.floor(Math.random() * 1000);
+  const numeroTresCifras = String(azar).padStart(3, "0");
+  return `${inis}${numeroTresCifras}`;
 }
 
 function mostrarIniciales() {
-  // TODO: lee #nombre6. Si está vacío, avisa en #salida6b.
-  // TODO: si no, escribe en #salida6b «Iniciales: LMO · usuario: lmo042».
+  const input = document.querySelector("#nombre6");
+  const salida = document.querySelector("#salida6b");
+  const texto = input.value.trim();
+
+  if (texto === "") {
+    salida.textContent = "Escribe un nombre completo.";
+    console.warn("mostrarIniciales: nombre vacío");
+    return;
+  }
+
+  const ini = iniciales(texto);
+  const usr = crearUsuario(texto);
+
+  salida.textContent = `Iniciales: ${ini} · usuario: ${usr}`;
+  console.log(`Ejercicio 6: iniciales="${ini}", usuario="${usr}"`);
 }
