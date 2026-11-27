@@ -31,10 +31,17 @@ function mostrarError(campo, mensaje) {
 }
 
 function quitarError(campo) {
-  // TODO: lo contrario de mostrarError(): quita "is-invalid" al campo, vacía su .invalid-feedback
-  //       y quítale "d-block".
-  //       Ojo con los radio: el error es de todo el grupo. Si campo.type es "radio", quita "is-invalid"
-  //       a todos los de su grupo: form.querySelectorAll(`[name="${campo.name}"]`).
+  if (campo.type === "radio") {
+    form.querySelectorAll(`[name="${campo.name}"]`).forEach((radio) => {
+      radio.classList.remove("is-invalid");
+    });
+  } else {
+    campo.classList.remove("is-invalid");
+  }
+
+  const aviso = campo.closest(".mb-3").querySelector(".invalid-feedback");
+  aviso.textContent = "";
+  aviso.classList.remove("d-block");
 }
 
 
