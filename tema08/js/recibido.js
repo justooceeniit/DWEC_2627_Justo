@@ -6,10 +6,10 @@
 
 console.log("recibido.js cargado");
 
-// location.search es la parte de la URL desde el ?, por ejemplo "?nombre=Luc%C3%ADa&taller=html"
+// location.search es la parte de la URL desde el ?"
 console.log("Ha llegado:", location.search);
 
-// URLSearchParams la separa en pares nombre → valor y decodifica las tildes y los espacios.
+//URLSearchparams la separa en pares nombre -> valor y decodifica las tildes y los espacios.
 const parametros = new URLSearchParams(location.search);
 console.log("nombre =", parametros.get("nombre"));
 
@@ -17,7 +17,7 @@ const consulta = document.querySelector("#consulta");
 const tbodyDatos = document.querySelector("#datos");
 const aviso = document.querySelector("#avisoRecibido");
 
-// 1. Escribe location.search en #consulta (o «(nada)» si está vacío)
+//1.escribe location.search en #consulta (o nada si esta vacio)
 if (location.search === "") {
   consulta.textContent = "(nada)";
   aviso.textContent = "No ha llegado ningún dato en la URL.";
@@ -27,7 +27,7 @@ if (location.search === "") {
 } else {
   consulta.textContent = location.search;
 
-  // 2. Recorre los parámetros con for...of y añade a #datos una fila <tr> por par
+  //2.recorre los parametros con for..of y añade a #datos una fila <tr> por par
   let total = 0;
   for (const [campo, valor] of parametros) {
     total++;
@@ -42,7 +42,7 @@ if (location.search === "") {
     tbodyDatos.append(tr);
   }
 
-  // 3. Si la URL tenía ? pero ningún parámetro válido
+  // 3.si la URL tenia ? pero ningun parametro valido
   if (total === 0) {
     aviso.textContent = "No se han recibido parámetros válidos.";
     aviso.classList.remove("d-none");
