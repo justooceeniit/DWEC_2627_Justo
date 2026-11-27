@@ -30,9 +30,14 @@ function quitarError(campo) {
     campo.classList.remove("is-invalid");
   }
 
-  const aviso = campo.closest(".mb-3").querySelector(".invalid-feedback");
-  aviso.textContent = "";
-  aviso.classList.remove("d-block");
+  const contenedorMb3 = campo.closest(".mb-3");
+  if (contenedorMb3) {
+    const aviso = contenedorMb3.querySelector(".invalid-feedback");
+    if (aviso) {
+      aviso.textContent = "";
+      aviso.classList.remove("d-block");
+    }
+  }
 }
 
 
@@ -88,34 +93,36 @@ function comprobarCorreos() {
 // Hasta que llegues a este ejercicio, deja la función vacía: el formulario se enviará solo
 // ============================================================
 
+// ============================================================
+// Ejercicio 4 · La validación al enviar
+// ============================================================
+
 form.addEventListener("submit", (e) => {
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    comprobarCorreos();
+  e.preventDefault();
+  comprobarCorreos();
 
-    const campos = e.target.querySelectorAll("input, select, textarea");
-    let primerError = null;
+  const campos = e.target.querySelectorAll("input, select, textarea");
+  let primerError = null;
 
-    campos.forEach((campo) => {
-      if (campo.checkValidity()) {
-        quitarError(campo);
-      } else {
-        mostrarError(campo, mensajeDe(campo));
-        if (primerError === null) {
-          primerError = campo;
-        }
+  campos.forEach((campo) => {
+    if (campo.checkValidity()) {
+      quitarError(campo);
+    } else {
+      mostrarError(campo, mensajeDe(campo));
+      if (primerError === null) {
+        primerError = campo;
       }
-    });
-
-    if (primerError !== null) {
-      console.log("Formulario con errores. Foco en:", primerError.id || primerError.name);
-      primerError.focus();
-      return;
     }
-
-    console.log("Formulario válido. Enviando..");
-    e.target.submit();
   });
+
+  if (primerError !== null) {
+    console.log("Formulario con errores. Foco en:", primerError.id || primerError.name);
+    primerError.focus();
+    return;
+  }
+
+  console.log("Formulario válido. Enviando...");
+  e.target.submit();
 });
 
 
@@ -170,8 +177,23 @@ form.addEventListener("reset", () => {
 // Ejercicio 6 · Resumen con FormData
 // ============================================================
 
-// TODO: con el evento "click" de #verResumen:
-//       · const datos = new FormData(form);
-//       · recórrelo con for (const [campo, valor] of datos) y pinta un <li class="list-group-item"> por par
-//         en #resumen (createElement y textContent; si el valor está vacío, «(vacío)»);
-//       · escribe en #avisoResumen cuántos datos hay y por qué falta «Repite el correo».
+const btnVerResumen = document.querySelector("#verResumen");
+const avisoResumen = document.querySelector("#avisoResumen");
+const listaResumen = document.querySelector("#resumen");
+
+btnVerResumen.addEventListener("click", () => {
+  const datos = new FormData(form);
+  listaResumen.textContent = "";
+  let totalDatos = 0;
+
+  for (const [campo, valor] of datos) {
+    totalDatos++;
+    const li = document.createElement("li");
+    li.classList.add("list-group-item");
+    li.textContent = `${campo}: ${valor === "" ? "(vacío)" : valor}`;
+    listaResumen.append(li);
+  }
+
+  avisoResumen.textContent = `${totalDatos} datos. «Repite el correo» no sale porque no tiene atributo name, y las condiciones solo salen si están marcadas.`;
+  console.log(`Resumen generado con ${totalDatos} datos`);
+});
