@@ -1,15 +1,6 @@
 /*
   Tarea 8 · DWEC · [Tu nombre y apellidos]
   Formulario de inscripción.
-
-  Cómo usar esta plantilla:
-  · Escribe tu código donde pone TODO y, cuando termines, borra el TODO.
-  · Los ejercicios 1 a 3 son HTML: el formulario se valida y se envía solo, sin JavaScript.
-  · Desde el ejercicio 4, la validación la haces tú: añade novalidate al <form>.
-  · Los errores se escriben debajo de cada campo con mostrarError(); nada de alert().
-  · Como en el tema 7: flechas en los callbacks. Dentro de ellos, this NO es el formulario:
-    usa e.target o la constante form.
-  · let y const, nunca var. Compara siempre con ===. Comillas rectas.
 */
 
 console.log("app.js cargado");
@@ -60,12 +51,35 @@ const OBLIGATORIOS = {
 };
 
 function mensajeDe(campo) {
-  // TODO: mira campo.validity y devuelve el texto que toque:
-  //       · valueMissing → OBLIGATORIOS[campo.name || campo.id]
-  //       · typeMismatch → el de un correo mal escrito
-  //       · tooShort → «Escribe al menos N caracteres.» (campo.minLength)
-  //       · patternMismatch, rangeUnderflow o rangeOverflow → campo.title
-  //       · customError → campo.validationMessage (el de setCustomValidity)
+  if (campo.validity.valueMissing) {
+    return OBLIGATORIOS[campo.name || campo.id];
+  }
+  if (campo.validity.typeMismatch) {
+    return "Escribe un correo electrónico válido.";
+  }
+  if (campo.validity.tooShort) {
+    return `Escribe al menos ${campo.minLength} caracteres.`;
+  }
+  if (campo.validity.patternMismatch || campo.validity.rangeUnderflow || campo.validity.rangeOverflow) {
+    return campo.title;
+  }
+  if (campo.validity.customError) {
+    return campo.validationMessage;
+  }
+  return "";
+}
+
+
+//ejercicio 5: comprobación de correos
+const inputEmail = document.querySelector("#email");
+const inputEmail2 = document.querySelector("#email2");
+
+function comprobarCorreos() {
+  if (inputEmail2.value !== "" && inputEmail2.value !== inputEmail.value) {
+    inputEmail2.setCustomValidity("Los dos correos no coinciden.");
+  } else {
+    inputEmail2.setCustomValidity("");
+  }
 }
 
 
@@ -75,12 +89,33 @@ function mensajeDe(campo) {
 // ============================================================
 
 form.addEventListener("submit", (e) => {
-  // TODO 1: e.preventDefault(), para que no se envíe todavía.
-  // TODO 2: coge todos los campos: e.target.querySelectorAll("input, select, textarea").
-  // TODO 3: recórrelos con forEach. Si campo.checkValidity() es true, quitarError(campo);
-  //         si no, mostrarError(campo, mensajeDe(campo)) y apúntate el primero que falla.
-  // TODO 4: si alguno ha fallado, pon el foco en el primero (focus()) y no sigas (return).
-  // TODO 5: si todo está bien, envíalo de verdad: e.target.submit().
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    comprobarCorreos();
+
+    const campos = e.target.querySelectorAll("input, select, textarea");
+    let primerError = null;
+
+    campos.forEach((campo) => {
+      if (campo.checkValidity()) {
+        quitarError(campo);
+      } else {
+        mostrarError(campo, mensajeDe(campo));
+        if (primerError === null) {
+          primerError = campo;
+        }
+      }
+    });
+
+    if (primerError !== null) {
+      console.log("Formulario con errores. Foco en:", primerError.id || primerError.name);
+      primerError.focus();
+      return;
+    }
+
+    console.log("Formulario válido. Enviando..");
+    e.target.submit();
+  });
 });
 
 
