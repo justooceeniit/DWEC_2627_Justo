@@ -49,10 +49,14 @@ function quitarError(campo) {
 // Ejercicio 4 · El mensaje de cada error
 // ============================================================
 
-// El texto de cada campo obligatorio cuando está vacío. La clave es el name (o el id, si no tiene name)
 const OBLIGATORIOS = {
-  nombre: "Escribe tu nombre y apellidos."
-  // TODO: email, email2, nacimiento, modalidad, taller y condiciones
+  nombre: "Escribe tu nombre y apellidos.",
+  email: "Escribe tu correo electrónico.",
+  email2: "Repite tu correo electrónico.",
+  nacimiento: "Indica tu fecha de nacimiento.",
+  modalidad: "Elige una modalidad.",
+  taller: "Elige un taller de la tarde.",
+  condiciones: "Tienes que aceptar las condiciones para inscribirte."
 };
 
 function mensajeDe(campo) {
