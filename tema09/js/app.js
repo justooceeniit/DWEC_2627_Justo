@@ -84,6 +84,11 @@ limpiar1.addEventListener('click', () =>{
 const teclas = document.querySelector("#teclas");
 const tecla = document.querySelector("#tecla");
 const codigo = document.querySelector("#codigo");
+const mayus = document.querySelector("#mayus");
+const ctrl = document.querySelector("#ctrl");
+const alt = document.querySelector("#alt");
+const soloCifras = document.querySelector("#soloCifras");
+const aviso2 = document.querySelector("#aviso2");
 
 // Ya está hecha: enciende (verde) o apaga la etiqueta de una tecla modificadora
 function marcar(etiqueta, pulsada) {
@@ -91,17 +96,38 @@ function marcar(etiqueta, pulsada) {
   etiqueta.classList.toggle("text-bg-light", !pulsada);
 }
 
-// TODO: keydown en #teclas: escribe e.key en #tecla y e.code en #codigo, y marca #mayus, #ctrl y #alt con
-//       marcar() según e.shiftKey, e.ctrlKey y e.altKey. Rastro en la consola con los dos valores.
+teclas.addEventListener("keydown", (e) => {
+  tecla.textContent = e.key;
+  codigo.textContent = e.code;
+  marcar(mayus, e.shiftKey);
+  marcar(ctrl, e.ctrlKey);
+  marcar(alt, e.altKey);
+  console.log(`Ejercicio 2 · keydown en #teclas -> key: "${e.key}", code: "${e.code}", shift: ${e.shiftKey}`);
+});
 
-// TODO: keydown en #soloCifras. Si la tecla es un carácter (e.key.length === 1), no es una cifra y no se está
-//       pulsando Ctrl (e.ctrlKey), cancélala con e.preventDefault() y explica en #aviso2 qué ha pasado,
-//       por ejemplo: «a» no es una cifra: no se escribe. Si no, vacía #aviso2.
-//       Las teclas especiales (Backspace, Tab, las flechas) tienen nombres largos: así siguen funcionando.
+soloCifras.addEventListener("keydown", (e) => {
+  const esCaracter = e.key.length === 1;
+  const esCifra = /^[0-9]$/.test(e.key);
 
-// TODO: el atajo. keydown en document: si e.key es "Escape", limpia los registros de los ejercicios 1 y 3,
-//       la casilla #teclas y las etiquetas #tecla y #codigo (vuelven a «–»).
+  if (esCaracter && !esCifra && !e.ctrlKey) {
+    e.preventDefault();
+    aviso2.textContent = `«${e.key}» no es una cifra: no se escribe.`;
+    console.warn(`Ejercicio 2 · bloqueada tecla "${e.key}" en #soloCifras`);
+  } else {
+    aviso2.textContent = "";
+  }
+});
 
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    limpiarRegistro1();
+    document.querySelector("#registro3").textContent = "";
+    teclas.value = "";
+    tecla.textContent = "-";
+    codigo.textContent = "-";
+    console.log("Ejercicio 2 · atajo Escape ejecutado: registros y #teclas limpiados");
+  }
+});
 
 // ============================================================
 // Ejercicio 3 · Captura y burbujeo
