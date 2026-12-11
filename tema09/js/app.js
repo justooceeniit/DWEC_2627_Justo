@@ -379,7 +379,7 @@ document.querySelector("#borrarPrefs").addEventListener("click", () => {
   nombre6.classList.remove("is-invalid");
   formPrefs.reset();
   mostrarPreferencias();
-  console.log("Ejercicio 6 · preferencias borradas");
+  console.log("Ejercicio 6. preferencias borradas");
 });
 
 mostrarPreferencias();
