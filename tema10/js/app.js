@@ -1,5 +1,5 @@
 /*
-  Tarea 10 · DWEC · [Tu nombre y apellidos]
+  Tarea 10 · DWEC · Justo Cenit Ruiz
   Cafetería con patrones.
 
   app.js es el CONTROLADOR: escucha a la página y le pide cosas al modelo (el pedido).
