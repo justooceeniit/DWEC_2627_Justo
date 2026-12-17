@@ -1,5 +1,5 @@
 /*
-  Tarea 10 · DWEC · [Tu nombre y apellidos]
+  Tarea 10 · DWEC · Justo Cenit Ruiz
   pedido.js: el MODELO del pedido, con dos patrones:
   · SINGLETON: un solo pedido para toda la página, el que devuelve Pedido.obtener();
   · OBSERVADOR: quien quiera enterarse de los cambios se suscribe, y el pedido le avisa.
@@ -33,12 +33,11 @@ export class Pedido {
   // ============================================================
 
   suscribir(observador) {
-    // TODO: guarda la función observador en el array this.observadores (con push).
+    this.observadores.push(observador);
   }
 
   notificar() {
-    // TODO: llama a cada observador pasándole el pedido. Con forEach y una flecha:
-    //       this.observadores.forEach((observador) => observador(this));
+    this.observadores.forEach((observador) => observador(this));
   }
 
 
